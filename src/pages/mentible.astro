@@ -12,7 +12,7 @@ const metadata = {
   // this is part of mambakkam.net.
   ignoreTitleTemplate: true,
   description:
-    'The content is the commodity — every model already has it. Mentible is the layer where you shape it: outline, scope, and generate a real book (EPUB3 / PDF) that is exactly what you decided it should be. Use it in your browser, try the live demo, or download the Android app.',
+    'For authors, educators, and experts: you set the goal, shape the content, and approve every version. Books, guides, and social content drafted only from your own sources, every claim traced back to one, with nothing published without your sign-off.',
   openGraph: {
     // Landscape 1200x630 — the shape WhatsApp, iMessage and Slack crop previews
     // to. Imported rather than referenced from public/: adaptOpenGraphImages()
@@ -44,6 +44,21 @@ const steps = [
     n: '03',
     title: 'Compile',
     body: 'Press publish and Mentible compiles a polished EPUB3 / PDF with a real cover and theme. The finished book is yours — read it offline, keep it, share it.',
+  },
+];
+
+const staysYours = [
+  {
+    title: 'Your voice.',
+    body: 'You can write or rewrite any passage yourself. AI drafts are optional.',
+  },
+  {
+    title: 'Your creative decisions.',
+    body: 'You choose the goal, the structure, and what goes into the book.',
+  },
+  {
+    title: 'Your approval.',
+    body: 'Nothing is published or shared without your sign-off.',
   },
 ];
 
@@ -143,6 +158,10 @@ const icon = (name: string) =>
           yours to keep, read offline, and share.
         </p>
 
+        <p class="mtb-trust">
+          For authors, educators, and publishers who want a clear goal, a framework, and a trustworthy final version.
+        </p>
+
         <div class="mtb-cta-row">
           <a class="mtb-btn mtb-btn-primary" href={WORK_URL}>
             Work with me
@@ -220,6 +239,26 @@ const icon = (name: string) =>
                 <span class="mtb-step-n">{s.n}</span>
                 <h3 class="mtb-step-t">{s.title}</h3>
                 <p class="mtb-step-b">{s.body}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= WHAT STAYS YOURS ========================= -->
+    <section class="mtb-section">
+      <div class="mtb-wrap">
+        <p class="mtb-kicker">What stays yours</p>
+        <h2 class="mtb-h2">You make the creative calls</h2>
+        <p class="mtb-sub">Mentible supports the work. The voice, the decisions and the final sign-off stay with you.</p>
+
+        <div class="mtb-grid">
+          {
+            staysYours.map((item) => (
+              <article class="mtb-card">
+                <h3 class="mtb-card-t">{item.title}</h3>
+                <p class="mtb-card-b">{item.body}</p>
               </article>
             ))
           }
