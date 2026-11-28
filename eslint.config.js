@@ -68,6 +68,7 @@ export default [
       // minified artifacts — linting them is meaningless.
       'public/demos',
       'public/app',
+      'public/mentible-app',
     ],
   },
 ];
