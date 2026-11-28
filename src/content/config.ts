@@ -198,8 +198,28 @@ const workCollection = defineCollection({
   }),
 });
 
+// Blog posts. `apps.blog` is enabled in config.yaml and src/utils/blog.ts reads
+// this collection. No posts are authored yet, so src/data/post is absent and the
+// collection is empty. Without it, `astro check` fails on src/utils/blog.ts.
+const postCollection = defineCollection({
+  loader: glob({ pattern: ['*.md', '*.mdx'], base: 'src/data/post' }),
+  schema: z.object({
+    publishDate: z.coerce.date().optional(),
+    updateDate: z.coerce.date().optional(),
+    title: z.string(),
+    excerpt: z.string().optional(),
+    image: z.string().optional(),
+    category: z.string().optional(),
+    tags: z.array(z.string()).optional(),
+    author: z.string().optional(),
+    draft: z.boolean().optional(),
+    metadata: metadataDefinition(),
+  }),
+});
+
 export const collections = {
   landmarks: landmarkCollection,
   people: peopleCollection,
   work: workCollection,
+  post: postCollection,
 };
