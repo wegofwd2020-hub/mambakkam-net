@@ -13,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
+        # Node 18 is end-of-life and lacks util.styleText, which Vite 6.4 needs
+        # when loading astro.config.ts. Keep 20.12+ (first with styleText) and 22.
         node-version:
-          - 18
           - 20
           - 22
     steps:
