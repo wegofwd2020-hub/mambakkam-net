@@ -3,6 +3,9 @@ import { UI } from 'astrowind:config';
 ---
 
 <script is:inline define:vars={{ defaultTheme: UI.theme }}>
+  // Wrapped in an IIFE: Astro 7's compiler rejects the top-level `return`
+  // in the guard below.
+  (function () {
   if (window.basic_script) {
     return;
   }
@@ -293,4 +296,5 @@ import { UI } from 'astrowind:config';
   document.addEventListener('astro:after-swap', () => {
     Observer.start();
   });
+  })();
 </script>
