@@ -32,7 +32,8 @@ i18n:
 
 apps:
   blog:
-    isEnabled: true
+    # No posts authored (#164). Disabled: blog routes return no paths, RSS 404s.
+    isEnabled: false
     postsPerPage: 6
 
     post:
