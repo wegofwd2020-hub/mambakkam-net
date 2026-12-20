@@ -1,0 +1,1160 @@
+---
+import Layout from '~/layouts/Layout.astro';
+
+const metadata = {
+  title: 'Cyberattack Tracker by Country (Dec 2026)',
+  description:
+    'December 2026 cyberattack reports from the USA, Australia, India and Kenya, filtered by country. Each incident is marked confirmed, partly confirmed or not found against news and official sources.',
+  openGraph: { type: 'website' },
+};
+
+type Verdict = 'ok' | 'part' | 'no';
+type Status = 'c' | 'p' | 'u';
+
+interface Incident {
+  country: string;
+  date: string;
+  sector: string;
+  title: string;
+  status: Status;
+  statusText: string;
+  summary: string;
+  claims: [Verdict, string][];
+  sources: [string, string][];
+}
+
+/* Verified against news and official sources on 20 Dec 2026. Claims that the
+   source reports did not support are kept, marked "Not supported", so the
+   original infographic can be compared line by line. */
+const INCIDENTS: Incident[] = [
+  /* ---- November 2026. Not from the infographic, so the claims below are
+     reported details, not chart claims: their verdicts are not directly
+     comparable with the December chart claims. ---- */
+  {
+    country: 'USA',
+    date: 'Nov 2026 (leak threat for Nov 8)',
+    sector: 'Health care: hospital',
+    title: 'Memorial Hospital and Manor (Bainbridge, GA) ransomware attack',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Ransomware disrupted the hospital\u2019s electronic health record system. The Embargo gang claimed responsibility.',
+    claims: [
+      [
+        'ok',
+        'Ransomware disrupted the electronic health record (EHR) system; the hospital says it can no longer access it.',
+      ],
+      [
+        'part',
+        'Embargo gang claims it took 1.15 TB of data and threatened a leak for Nov 8. Group claim, not verified.',
+      ],
+    ],
+    sources: [
+      [
+        'SecurityWeek, Georgia hospitals ransomware',
+        'https://www.securityweek.com/ransomware-attack-disrupts-georgia-hospitals-access-to-health-records/amp/',
+      ],
+      [
+        'BlackFog, state of ransomware November 2026',
+        'https://www.blackfog.com/the-state-of-ransomware-november-2026/',
+      ],
+    ],
+  },
+  {
+    country: 'USA',
+    date: 'Nov 25 2026',
+    sector: 'Health care: mental health authority',
+    title: 'Jefferson-Blount-St. Clair Mental Health Authority (Alabama) intrusion',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Hackers entered the network on Nov 25. Patient and employee data from 2011 to 2025 may have been viewed or taken.',
+    claims: [
+      ['ok', 'Network intrusion on Nov 25, 2026.'],
+      ['part', 'Patient and employee data from 2011 to 2025 may have been viewed or taken. Scope not confirmed.'],
+      ['part', 'The Pear group claimed the attack. Group claim, not verified.'],
+    ],
+    sources: [
+      [
+        'HIPAA Journal, JBS mental health authority breach',
+        'https://www.hipaajournal.com/jbs-mental-health-authority-data-breach/',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Nov 16 2026',
+    sector: 'Retail',
+    title: 'Coles identifies cyber security incident',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Coles said it had identified a cyber security incident. At the time it had no evidence that customer, staff or supplier information was compromised.',
+    claims: [
+      ['ok', 'Coles identified a cyber security incident (Nov 16).'],
+      ['ok', 'No evidence at that time that customer, staff or supplier information was compromised.'],
+    ],
+    sources: [
+      [
+        'ACS Information Age, Coles investigation',
+        'https://ia.acs.org.au/article/2026/coles-launches-investigation-into-cyber-incident.html',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Nov 8 2026',
+    sector: 'Consumer goods (e-commerce)',
+    title: 'Who Gives A Crap third-party software breach',
+    status: 'p',
+    statusText: 'Partly confirmed',
+    summary:
+      'A third-party software breach reportedly exposed customer names, contact details and total spending. Only one aggregator source was found.',
+    claims: [
+      [
+        'part',
+        'Names, contact details and total spending exposed through a third-party software breach. Single aggregator source; not checked against the company.',
+      ],
+    ],
+    sources: [
+      ['Man of Many, Australian cyber attacks 2026', 'https://manofmany.com/tech/australian-cyber-attacks-2026'],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Nov 20 2026',
+    sector: 'Financial services',
+    title: 'Bell Financial Group suspected unauthorised access',
+    status: 'p',
+    statusText: 'Partly confirmed',
+    summary:
+      'Suspected unauthorised access to client data. Client assets are reportedly unaffected. Only one aggregator source was found.',
+    claims: [
+      ['part', 'Suspected unauthorised access to client data. Not confirmed.'],
+      ['ok', 'Client assets reportedly unaffected (company-reported, via aggregator).'],
+    ],
+    sources: [
+      ['Man of Many, Australian cyber attacks 2026', 'https://manofmany.com/tech/australian-cyber-attacks-2026'],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Nov 24 2026',
+    sector: 'Education',
+    title: 'James Cook University unauthorised activity',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Unauthorised activity was found across several systems in Australia and Singapore. Personal data held in the Singapore systems was accessed.',
+    claims: [
+      ['ok', 'Unauthorised activity detected across several systems in Australia and Singapore on Nov 24.'],
+      ['ok', 'Personal data held in the Singapore systems was accessed.'],
+    ],
+    sources: [
+      [
+        'Insurance Business, Attorney-General\u2019s, Bunnings and James Cook University breached',
+        'https://www.insurancebusinessmag.com/au/news/cyber/attorneygenerals-bunnings-and-james-cook-university-breached-600745.aspx',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Nov 20 2026',
+    sector: 'Government advisory: payments',
+    title: 'CERT-In advisory CIAD-2026-0062 on payment-workflow fraud and AI-driven attacks',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'CERT-In rated the advisory critical. It warns that payment fraud now reaches beyond banks, including technology providers that run vendor and partner payouts.',
+    claims: [
+      ['ok', 'CERT-In issued CIAD-2026-0062 on Nov 20, rated critical.'],
+      ['ok', 'Warns that payment fraud reaches technology providers handling payouts, not only banks.'],
+    ],
+    sources: [
+      [
+        'Khaleej Times, India cyber agency warns of unauthorised payment transactions',
+        'https://www.khaleejtimes.com/world/asia/india-cyber-agency-warns-of-unauthorised-payment-transactions',
+      ],
+      [
+        'Moneylife, CERT-In warns of payment fraud',
+        'https://www.moneylife.in/article/certin-warns-of-payment-fraud-and-aidriven-cyberattacks-in-india/82243.html',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Nov 2026 (reports vary)',
+    sector: 'Banking and lending',
+    title: 'Crafty Falcon-linked attacks on SBI, AU Small Finance Bank and Spandana Sphoorty (as reported)',
+    status: 'p',
+    statusText: 'Partly confirmed',
+    summary:
+      'Moneylife reports Crafty Falcon attacks on three institutions. Authorities have not directly linked the actor to the Nov 20 incidents.',
+    claims: [
+      ['part', 'Moneylife reports Crafty Falcon attacks affected SBI, AU Small Finance Bank and Spandana Sphoorty.'],
+      ['part', 'Authorities have not directly linked Crafty Falcon to these incidents.'],
+      ['part', 'The SBI data exposure (3,897 records, per one outlet) was reported in October, not November.'],
+    ],
+    sources: [
+      [
+        'Moneylife, Crafty Falcon threat escalates against banks, fintechs and NBFCs',
+        'https://www.moneylife.in/article/crafty-falcon-cyber-threat-escalates-as-aidriven-attacks-target-banks-fintechs-and-nbfcs/82128.html',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Nov 10 2026',
+    sector: 'Vulnerability advisory',
+    title: 'CERT-In Chrome vulnerability CVE-2026-125350 (CIVN-2026-0544)',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary: 'CERT-In rated a Chrome flaw critical and urged users in India to patch.',
+    claims: [
+      ['ok', 'CERT-In vulnerability note CIVN-2026-0544 (Nov 10) rates the flaw critical.'],
+      ['part', 'Exploitation in the wild is reported by secondary coverage; not checked against the advisory text.'],
+    ],
+    sources: [
+      [
+        'YourStory, CERT-In flags security flaws, urges Chrome users to update',
+        'https://yourstory.com/2026/11/cert-in-flags-security-flaws-urges-chrome-users-in-india-to-update-browsers',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Nov 26 2026',
+    sector: 'Vulnerability advisory',
+    title: 'CERT-In WhatsApp vulnerabilities (CIVN-2026-0576)',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary: 'CERT-In flagged five WhatsApp vulnerabilities across Android, iOS and desktop, rated high.',
+    claims: [
+      ['ok', 'Advisory CIVN-2026-0576 (Nov 26) rates the WhatsApp vulnerabilities high severity.'],
+      ['part', 'Vulnerability details come from secondary coverage (Inc42), not the advisory text.'],
+    ],
+    sources: [
+      [
+        'Inc42, CERT-In flags five WhatsApp vulnerabilities',
+        'https://inc42.com/buzz/cert-in-flags-five-cybersecurity-vulnerabilities-in-whatsapp-warns-of-data-exposure/',
+      ],
+    ],
+  },
+  /* ---- December 2026 (from the infographic) ---- */
+  {
+    country: 'USA',
+    date: 'Dec 10 2026',
+    sector: 'Health insurance marketplaces',
+    title: 'Vimo vendor breach exposes marketplace customer data',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Attack on enrollment-software vendor Vimo. Nine state marketplaces went offline from Dec 10. Limited customer data exposed in two.',
+    claims: [
+      ['ok', 'Illinois: 63,126 Get Covered Illinois customers affected (state figure).'],
+      ['ok', 'Nevada: about 41,000 consumers affected (Nevada Health Link).'],
+      ['ok', 'Vimo says no customer data was found exposed in its other state marketplaces.'],
+      [
+        'part',
+        'The chart says the security issue is fixed. Vimo reports restored service in several states, but Nevada still had technical difficulties on the latest reports.',
+      ],
+      ['ok', 'Several states extended enrollment deadlines.'],
+    ],
+    sources: [
+      [
+        'Chicago Sun-Times, Illinois (Dec 16)',
+        'https://chicago.suntimes.com/crime/2026/12/16/personal-information-of-63k-illinois-residents-exposed-in-health-insurance-marketplace-cyberattack',
+      ],
+      [
+        'Fox5 Vegas, Nevada (Dec 18)',
+        'https://www.fox5vegas.com/2026/12/18/nevada-health-link-says-data-breach-affected-about-41000-consumers/',
+      ],
+      [
+        'KTAR, Vimo multi-state',
+        'https://ktar.com/national-news/customer-data-in-2-state-health-exchanges-was-exposed-after-cyberattack-hit-tech-vendor',
+      ],
+      [
+        'Becker\u2019s, nine marketplaces offline',
+        'https://beckershospitalreview.com/healthcare-information-technology/cybersecurity/9-state-aca-exchanges-went-down-amid-possible-cyberattack',
+      ],
+    ],
+  },
+  {
+    country: 'USA',
+    date: 'Dec 9-10 2026',
+    sector: 'Government: unemployment insurance',
+    title: 'Attacks on state unemployment systems',
+    status: 'p',
+    statusText: 'Partly confirmed',
+    summary:
+      'At least 17 state unemployment systems were reported hit, and several portals went offline. The US Labor Department says it is an open criminal investigation.',
+    claims: [
+      [
+        'ok',
+        'At least 17 states reported attacks on unemployment systems, with several portals taken offline (AP-based reporting).',
+      ],
+      [
+        'ok',
+        'Maryland\u2019s BEACON system was taken offline \u201cin response to a cybersecurity incident\u201d (Maryland Dept. of Labor). Benefit payments reported to continue.',
+      ],
+      ['ok', 'US Labor Department says it is aware and that the matter is an open criminal investigation.'],
+      ['no', 'Chart says Maryland and Missouri declared states of emergency. No declaration found.'],
+      [
+        'no',
+        'Chart says the start date was Dec 4, National Guard cyber specialists were called in, and the Social Security Administration disconnected systems. None found in the sources.',
+      ],
+      [
+        'part',
+        'Chart says at least 7 states still have portals offline. Reporting gives 7 offline on one count, and the current status was not found.',
+      ],
+    ],
+    sources: [
+      [
+        'KATU / AP, 17 states',
+        'https://katu.com/news/nation-world/cyberattacks-hit-at-least-17-state-unemployment-systems-forcing-portals-offline',
+      ],
+      [
+        'Fox5 Atlanta, several taken offline',
+        'https://www.fox5atlanta.com/news/cyberattacks-strike-least-17-states-unemployment-systems-several-taken-offline',
+      ],
+      [
+        'Techlicious, Missouri and Maryland checks',
+        'https://www.techlicious.com/blog/ai-assisted-attacks-hit-unemployment-systems-in-at-least-17-states/',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Dec 2026',
+    sector: 'Retail: third-party breach',
+    title: 'Kmart customer data exposed through vendor Yotpo',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Kmart is one of more than 50 Australian brands affected by a breach at Yotpo, which runs product reviews. Kmart says its own systems were not breached.',
+    claims: [
+      ['ok', 'Kmart reported a cyber incident tied to the Yotpo third-party breach.'],
+      [
+        'part',
+        'Chart calls it a separate incident with unknown extent. Reporting says it is a third-party breach, and Kmart says the exposed data is limited to name, email, order number and purchase list.',
+      ],
+      [
+        'ok',
+        'Kmart says phone numbers, addresses, passwords and payment details were not accessed (company statement).',
+      ],
+    ],
+    sources: [
+      ['EFTM, Kmart and Yotpo', 'https://eftm.com/2026/12/kmart-cyber-breach-yotpo-285255'],
+      [
+        'Al Jazeera, Australian grocers and AI-enabled hacks (Dec 9)',
+        'https://www.aljazeera.com/news/2026/12/9/cyberattacks-hit-australias-top-grocer-as-ai-enabled-hacks-mount',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Dec 2026',
+    sector: 'Retail',
+    title: 'Aldi cyber incident',
+    status: 'u',
+    statusText: 'Not found',
+    summary:
+      'No Aldi breach report found. Aldi appears only as one of the retailers the Cyber Security Minister held crisis talks with on 9 Dec.',
+    claims: [
+      ['no', 'Chart says Aldi reported a separate cybersecurity incident. No source found for an Aldi breach.'],
+      ['part', 'Aldi was among the retailers in crisis talks with the minister on 9 Dec, which the sources do report.'],
+    ],
+    sources: [
+      [
+        'Al Jazeera, crisis talks context',
+        'https://www.aljazeera.com/news/2026/12/9/cyberattacks-hit-australias-top-grocer-as-ai-enabled-hacks-mount',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Dec 8 2026',
+    sector: 'Retail (missing from chart)',
+    title: 'Woolworths unauthorised access, online shopping suspended',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'Not in the infographic. Woolworths reported unauthorised access to a customer database and suspended online shopping.',
+    claims: [
+      [
+        'ok',
+        'Woolworths disclosed unauthorised access to a customer database with about 14 million records, and temporarily shut online shopping.',
+      ],
+      ['ok', 'Coles said it is investigating a cyber security incident, without giving its nature.'],
+    ],
+    sources: [
+      [
+        'Cyprus Mail (Reuters), Woolworths (Dec 8)',
+        'https://cyprus-mail.com/2026/12/08/woolworths-suspends-online-shopping-after-detecting-unauthorised-activity',
+      ],
+      [
+        'ACS Information Age, Coles investigation',
+        'https://ia.acs.org.au/article/2026/coles-launches-investigation-into-cyber-incident.html',
+      ],
+    ],
+  },
+  {
+    country: 'Australia',
+    date: 'Dec 2026',
+    sector: 'Government',
+    title: 'Department of Home Affairs attack',
+    status: 'u',
+    statusText: 'Not found',
+    summary:
+      'No December 2026 Home Affairs attack or outage found. Earlier DDoS attacks on Home Affairs sites in 2023 were reported.',
+    claims: [
+      [
+        'no',
+        'Chart says non-core online services were hit and some portals were taken offline. No December 2026 source found.',
+      ],
+      ['no', 'Chart quotes PM Albanese on criminal-group links for this incident. Not found in the sources searched.'],
+      [
+        'part',
+        'Context only: an October 2023 DDoS took Home Affairs sites offline; the department said no data was accessed.',
+      ],
+    ],
+    sources: [
+      [
+        'iTnews, 2023 Home Affairs DDoS (background)',
+        'https://www.itnews.com.au/news/home-affairs-website-hit-by-ddos-attack-600967',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Dec 14-17 2026 (as reported)',
+    sector: 'Banking: corporate payments',
+    title: 'Bank of Maharashtra MahaPay: \u20b992.5 crore alleged',
+    status: 'u',
+    statusText: 'Not found',
+    summary:
+      'No report found of a Bank of Maharashtra or MahaPay breach or a \u20b992.5 crore theft. The closest match is the 2018 Cosmos Bank case.',
+    claims: [
+      [
+        'no',
+        'Chart: \u20b992.5 crore siphoned via MahaPay, about 1,100 beneficiary accounts, Pune Police FIR with about 200 personnel. None found.',
+      ],
+      [
+        'no',
+        'Chart: BCCI, Maharashtra Rural Road Development Agency and Sumit Facilities accounts were used. None found.',
+      ],
+      [
+        'part',
+        'A 2018 Cosmos Bank (Pune) server hack moved about \u20b994 crore abroad. This is a different bank and year. A \u20b992.5 lakh (not crore) Baramati doctor fraud also appears in search results.',
+      ],
+    ],
+    sources: [['Scroll.in, 2018 Cosmos Bank hack (closest match)', 'https://scroll.in/latest/890412/scroll_in']],
+  },
+  {
+    country: 'India',
+    date: 'Dec 9-10 2026 (chart says Dec 15)',
+    sector: 'Vulnerability advisory',
+    title: 'CERT-In advisory on Microsoft IIS and ASP.NET exploitation',
+    status: 'p',
+    statusText: 'Partly confirmed',
+    summary:
+      'CERT-In issued advisories on Microsoft IIS and ASP.NET flaws, including CVE-2026-142748 (NemesIIS). The chart\u2019s 15 Dec date was not found; the notices found are dated 9 and 10 Dec.',
+    claims: [
+      [
+        'ok',
+        'The advisory topic matches: IIS and ASP.NET vulnerabilities that can expose enterprise apps and Windows servers.',
+      ],
+      ['part', 'Dated 9 Dec (CIAD-2026-0064) and 10 Dec (CIVN-2026-0599), not 15 Dec. No 15 Dec advisory found.'],
+      [
+        'part',
+        'Exploitation is reported in some sources, but Microsoft\u2019s record still lists exploitation as \u201cNo\u201d at the time of search.',
+      ],
+    ],
+    sources: [
+      [
+        'CyberDelegate, CERT-In notices',
+        'https://www.cyberdelegate.com/cert-in-flags-microsoft-vulnerabilities-as-net-rce-faces-active-exploitation/',
+      ],
+    ],
+  },
+  {
+    country: 'India',
+    date: 'Nov 4 2026 (advisory)',
+    sector: 'Threat actor',
+    title: 'CERT-In names \u201cCrafty Falcon\u201d AI-assisted threat actor',
+    status: 'c',
+    statusText: 'Confirmed',
+    summary:
+      'CERT-In\u2019s financial-sector unit describes an active, AI-assisted campaign against non-bank lenders, fintechs, payment aggregators and crypto exchanges.',
+    claims: [
+      [
+        'ok',
+        'CERT-In advisory CIAD-2026-0058 (4 Nov 2026) names Crafty Falcon; tools include ARTEX, PentAGI, Cairn and CyberStrikeAI.',
+      ],
+      [
+        'ok',
+        'CERT-In did not link any specific incident to the actor, and advised against blaming recent fraud losses on it without evidence.',
+      ],
+      [
+        'no',
+        'Chart links Crafty Falcon to the Bank of Maharashtra attack. Not supported, since that attack was not found.',
+      ],
+    ],
+    sources: [['Cyble, Crafty Falcon', 'https://cyble.com/blog/crafty-falcon-ai-assisted-financial-threat-actor']],
+  },
+  {
+    country: 'Kenya',
+    date: 'Dec 2026 (as reported)',
+    sector: 'Banking: mobile app',
+    title: 'Bank of India (Kenya) mobile app suspended after intrusion attempts',
+    status: 'u',
+    statusText: 'Not found',
+    summary: 'No report found of unauthorized access attempts or a suspension at Bank of India\u2019s Kenya unit.',
+    claims: [
+      ['no', 'Chart: unauthorized access attempts on the mobile app, app suspended, core banking paused. Not found.'],
+      [
+        'part',
+        'Standard Chartered Kenya restored its SC Mobile app after an outage in December, but no link to Bank of India was reported.',
+      ],
+    ],
+    sources: [
+      [
+        'Tech-ish, Standard Chartered Kenya outage (different bank)',
+        'https://tech-ish.com/2026/12/06/stanchart-kenya-sc-mobile-back-online-banking-down/',
+      ],
+    ],
+  },
+];
+
+/* Month is the first three letters of the date (every date starts with one). */
+const MONTH_ORDER = ['Nov', 'Dec'];
+const monthOf = (i: Incident) => i.date.slice(0, 3);
+const sortedIncidents = [...INCIDENTS].sort(
+  (a, b) => MONTH_ORDER.indexOf(monthOf(a)) - MONTH_ORDER.indexOf(monthOf(b))
+);
+
+/* Every source cited on the cards, once each, in first-cited order. */
+const SOURCES: [string, string][] = [
+  ...new Map(INCIDENTS.flatMap((i) => i.sources).map(([label, url]) => [url, label])).entries(),
+].map(([url, label]) => [label, url]);
+
+const COUNTRIES = ['USA', 'Australia', 'India', 'Kenya'];
+const VERDICT_LABEL: Record<Verdict, string> = { ok: 'Supported', part: 'Partly', no: 'Not supported' };
+---
+
+<Layout metadata={metadata}>
+  <main class="cyber mx-auto w-full max-w-[1100px] px-4 py-10 md:py-14">
+    <h1 class="cyber-h1">Cyberattack Tracker by Country</h1>
+    <p class="cyber-sub">
+      December 2026 incidents from the "Major Cyberattacks in Last 24 Hours" infographic, checked against news and
+      official sources.
+    </p>
+    <p class="cyber-note">
+      Status key: <b>Confirmed</b> = matches at least one news report or official statement.
+      <b>Partly confirmed</b> = the event is real but some figures or details are not supported.
+      <b>Not found</b> = no supporting source located. Figures are preliminary and come from the cited reports. Searches
+      were run on 20 Dec 2026, so later updates may not be reflected.
+    </p>
+
+    <div class="cyber-bar" role="group" aria-label="Filter by country">
+      <span class="cyber-label">Country</span>
+      <button class="cyber-f" data-country="All" aria-pressed="true">All</button>
+      {
+        COUNTRIES.map((c) => (
+          <button class="cyber-f" data-country={c} aria-pressed="false">
+            {c}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="cyber-bar" role="group" aria-label="Filter by month">
+      <span class="cyber-label">Month</span>
+      <button class="cyber-f" data-month="All" aria-pressed="true">All months</button>
+      {
+        MONTH_ORDER.map((m) => (
+          <button class="cyber-f" data-month={m} aria-pressed="false">
+            {m} 2026
+          </button>
+        ))
+      }
+    </div>
+
+    <section class="cyber-grid" id="summary" aria-label="Summary"></section>
+
+    <section class="cyber-panel cyber-block">
+      <h2 class="cyber-h2">Verification by country</h2>
+      <div id="bars"></div>
+      <div class="cyber-legend">
+        <span><i class="sw c"></i>Confirmed</span>
+        <span><i class="sw p"></i>Partly confirmed</span>
+        <span><i class="sw u"></i>Not found</span>
+      </div>
+    </section>
+
+    <section class="cyber-panel cyber-block" aria-labelledby="cmp-h">
+      <h2 class="cyber-h2" id="cmp-h">Month over month</h2>
+      <div id="compare"></div>
+      <p class="cyber-note">
+        Counts are for the incidents this page tracks, not all incidents in the wild. November has no infographic, so
+        its claims are reported details rather than chart claims. Their verdicts are not directly comparable with
+        December's chart claims. Gaps in search coverage also affect the "Not found" counts. November has no Kenya entry
+        because no specific November bank hack was found.
+      </p>
+    </section>
+
+    <section class="cyber-cards" id="cards" aria-live="polite">
+      {
+        sortedIncidents.map((i, idx) => (
+          <article
+            class="cyber-card"
+            data-country={i.country}
+            data-month={monthOf(i)}
+            id={`${i.country.toLowerCase()}-${idx}`}
+          >
+            <div class="cyber-meta">
+              <>
+                <span>{i.country}</span>
+                <span>·</span>
+                <span>{i.date}</span>
+                <span>·</span>
+                <span>{i.sector}</span>
+              </>
+              <span class={`cyber-pill ${i.status}`}>{i.statusText}</span>
+            </div>
+            <h3 class="cyber-h3">{i.title}</h3>
+            <p>{i.summary}</p>
+            <ul class="cyber-claims">
+              {i.claims.map(([v, t]) => (
+                <li>
+                  <span class={`cyber-v ${v}`}>{VERDICT_LABEL[v]}</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="cyber-src">
+              <b>Sources:</b>{' '}
+              {i.sources.map(([l, u], n) => (
+                <>
+                  {n > 0 && ' · '}
+                  <a href={u} target="_blank" rel="noopener noreferrer">
+                    {l}
+                  </a>
+                </>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="cyber-panel cyber-block" id="sources" aria-labelledby="sources-h">
+      <h2 class="cyber-h2" id="sources-h">All sources ({SOURCES.length})</h2>
+      <ol class="cyber-srclist">
+        {
+          SOURCES.map(([label, url]) => (
+            <li>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+              <span class="cyber-url">{url}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <footer class="cyber-foot">
+      Official sources to check directly: CERT-In (cert-in.org.in), CISA (cisa.gov), Australian Cyber Security Centre
+      (cyber.gov.au), UK NCSC (ncsc.gov.uk), and state labor and health-exchange sites.
+    </footer>
+  </main>
+</Layout>
+
+<style is:global>
+  /* Agastya console look: one dark instrument readout, mono body, sans for
+     headings and figures, bronze as the single accent. Scoped to .cyber so the
+     surrounding site is untouched. */
+  .cyber {
+    --bg: #0e1116;
+    --panel: #161b23;
+    --panel-2: #1b212b;
+    --line: #242c38;
+    --line-soft: #1e2531;
+    --ink: #e6ebf2;
+    --ink-2: #97a3b4;
+    --ink-3: #64707f;
+    --bronze: #e8b84b;
+    --ok: #4cc597;
+    --no: #e0705a;
+    --mono: ui-monospace, 'JetBrains Mono', 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    border-radius: 6px;
+    padding: 28px 24px 40px;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .cyber .cyber-h1 {
+    font-family: var(--sans);
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .cyber .cyber-h2 {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 34px 0 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .cyber .cyber-h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line-soft);
+  }
+  .cyber .cyber-h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 4px 0 6px;
+    text-wrap: balance;
+  }
+  .cyber .cyber-sub {
+    color: var(--ink-2);
+    margin: 0 0 18px;
+    font-size: 12px;
+  }
+  .cyber .cyber-note {
+    color: var(--ink-3);
+    font-size: 11.5px;
+    border-left: 2px solid color-mix(in srgb, var(--bronze) 45%, transparent);
+    padding: 2px 10px;
+    margin: 12px 0 0;
+  }
+  .cyber .cyber-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 18px 0 0;
+  }
+  .cyber .cyber-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-right: 6px;
+  }
+  .cyber .cyber-f {
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-2);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .cyber .cyber-f:hover {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--bronze) 50%, transparent);
+  }
+  .cyber .cyber-f[aria-pressed='true'] {
+    background: var(--bronze);
+    border-color: var(--bronze);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .cyber .cyber-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .cyber .cyber-panel {
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 16px 18px;
+  }
+  .cyber .cyber-block {
+    margin-top: 0;
+  }
+  .cyber .cyber-tile {
+    background: var(--panel);
+    padding: 14px 16px;
+  }
+  .cyber .cyber-grid > .cyber-tile:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+  .cyber .cyber-grid > .cyber-tile:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+  .cyber .cyber-tile-k {
+    color: var(--ink-3);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cyber .cyber-tile-v {
+    font-family: var(--sans);
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cyber .cyber-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 36px;
+    gap: 10px;
+    align-items: center;
+    margin: 8px 0;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .cyber .cyber-track {
+    height: 14px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+  }
+  .cyber .seg {
+    height: 100%;
+  }
+  .cyber .seg.c,
+  .cyber .sw.c {
+    background: var(--ok);
+  }
+  .cyber .seg.p,
+  .cyber .sw.p {
+    background: var(--bronze);
+  }
+  .cyber .seg.u,
+  .cyber .sw.u {
+    background: var(--no);
+  }
+  .cyber .cyber-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 10px;
+  }
+  .cyber .sw {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+  .cyber .cyber-cards {
+    display: grid;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .cyber .cyber-card {
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 16px 18px;
+  }
+  .cyber .cyber-card[hidden] {
+    display: none;
+  }
+  .cyber .cyber-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .cyber .cyber-pill {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .cyber .cyber-pill.c {
+    color: var(--ok);
+  }
+  .cyber .cyber-pill.p {
+    color: var(--bronze);
+  }
+  .cyber .cyber-pill.u {
+    color: var(--no);
+  }
+  .cyber .cyber-card p {
+    margin: 6px 0;
+    color: var(--ink-2);
+  }
+  .cyber .cyber-claims {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+  }
+  .cyber .cyber-claims li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line-soft);
+    font-size: 12.5px;
+  }
+  .cyber .cyber-claims li:first-child {
+    border-top: 0;
+  }
+  .cyber .cyber-v {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .cyber .cyber-v.ok {
+    color: var(--ok);
+  }
+  .cyber .cyber-v.part {
+    color: var(--bronze);
+  }
+  .cyber .cyber-v.no {
+    color: var(--no);
+  }
+  .cyber .cyber-src {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 10px;
+  }
+  .cyber a {
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .cyber a:hover {
+    color: var(--bronze);
+    border-bottom-color: color-mix(in srgb, var(--bronze) 50%, transparent);
+  }
+  .cyber a:focus-visible,
+  .cyber button:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .cyber .cyber-srclist {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12px;
+  }
+  .cyber .cyber-srclist li {
+    margin: 8px 0;
+  }
+  .cyber .cyber-url {
+    display: block;
+    color: var(--ink-3);
+    font-size: 11px;
+    word-break: break-all;
+  }
+  .cyber .cyber-cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .cyber .cyber-cmp th,
+  .cyber .cyber-cmp td {
+    text-align: left;
+    padding: 8px 8px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .cyber .cyber-cmp th {
+    color: var(--ink-3);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-top: 0;
+  }
+  .cyber .cyber-cmp td:not(:first-child),
+  .cyber .cyber-cmp th:not(:first-child) {
+    text-align: right;
+  }
+  .cyber .cyber-empty {
+    color: var(--ink-3);
+    padding: 24px;
+    text-align: center;
+  }
+  .cyber .cyber-foot {
+    color: var(--ink-3);
+    font-size: 11px;
+    margin-top: 36px;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 12px;
+  }
+</style>
+
+<script>
+  const COUNTRIES = ['USA', 'Australia', 'India', 'Kenya'];
+  const LABEL: Record<string, string> = { c: 'Confirmed', p: 'Partly confirmed', u: 'Not found' };
+
+  type Card = { el: HTMLElement; country: string; month: string; status: 'c' | 'p' | 'u' };
+  const cards: Card[] = Array.from(document.querySelectorAll<HTMLElement>('.cyber-card')).map((el) => {
+    const pill = el.querySelector<HTMLElement>('.cyber-pill');
+    const status = (pill?.classList.contains('c') ? 'c' : pill?.classList.contains('p') ? 'p' : 'u') as Card['status'];
+    return { el, country: el.dataset.country ?? '', month: el.dataset.month ?? '', status };
+  });
+
+  let country = 'All';
+  let month = 'All';
+
+  function visible(): Card[] {
+    return cards.filter((c) => (country === 'All' || c.country === country) && (month === 'All' || c.month === month));
+  }
+
+  function counts(list: Card[]) {
+    const n = { c: 0, p: 0, u: 0 };
+    list.forEach((c) => n[c.status]++);
+    return n;
+  }
+
+  function tile(k: string, v: number | string): string {
+    return `<div class="cyber-tile"><div class="cyber-tile-k">${k}</div><div class="cyber-tile-v">${v}</div></div>`;
+  }
+
+  /* Claim-level verdicts across the shown cards, read from the rendered
+     "Supported / Partly / Not supported" labels. */
+  function claimCounts(list: Card[]) {
+    const n = { ok: 0, part: 0, no: 0 };
+    list.forEach((c) =>
+      c.el.querySelectorAll<HTMLElement>('.cyber-v').forEach((v) => {
+        if (v.classList.contains('ok')) n.ok++;
+        else if (v.classList.contains('part')) n.part++;
+        else if (v.classList.contains('no')) n.no++;
+      })
+    );
+    return n;
+  }
+
+  function renderSummary(list: Card[]) {
+    const n = counts(list);
+    const k = claimCounts(list);
+    const total = k.ok + k.part + k.no;
+    const share = total ? `${Math.round((k.ok / total) * 100)}%` : '\u2014';
+    document.getElementById('summary')!.innerHTML =
+      tile('Incidents shown', list.length) +
+      tile('Confirmed', n.c) +
+      tile('Partly confirmed', n.p) +
+      tile('Not found', n.u) +
+      tile('Claims checked', total) +
+      tile('Claims supported', k.ok) +
+      tile('Claims partly supported', k.part) +
+      tile('Claims not supported', k.no) +
+      tile('Claim accuracy (fully supported)', share);
+  }
+
+  function renderBars() {
+    const box = document.getElementById('bars')!;
+    box.innerHTML = COUNTRIES.map((c) => {
+      const list = cards.filter((x) => x.country === c && (month === 'All' || x.month === month));
+      const n = counts(list);
+      const total = list.length || 1;
+      const seg = (k: 'c' | 'p' | 'u') =>
+        n[k]
+          ? `<div class="seg ${k}" style="width:${((n[k] / total) * 100).toFixed(1)}%" title="${LABEL[k]}: ${n[k]}"></div>`
+          : '';
+      return `<div class="cyber-row"><span>${c}</span><div class="cyber-track">${seg('c')}${seg('p')}${seg('u')}</div><span>${list.length}</span></div>`;
+    }).join('');
+  }
+
+  /* Stats for one month and country (or all countries), for the comparison table. */
+  function monthStats(m: string, c: string) {
+    const list = cards.filter((x) => x.month === m && (c === 'All' || x.country === c));
+    const n = counts(list);
+    const k = claimCounts(list);
+    const total = k.ok + k.part + k.no;
+    return {
+      incidents: list.length,
+      c: n.c,
+      p: n.p,
+      u: n.u,
+      claims: total,
+      ok: k.ok,
+      part: k.part,
+      no: k.no,
+      acc: total ? Math.round((k.ok / total) * 100) : null,
+    };
+  }
+
+  function renderCompare() {
+    const box = document.getElementById('compare')!;
+    const a = monthStats('Nov', country);
+    const b = monthStats('Dec', country);
+    const rows: [string, (s: ReturnType<typeof monthStats>) => number | null, string][] = [
+      ['Incidents', (s) => s.incidents, ''],
+      ['Confirmed', (s) => s.c, ''],
+      ['Partly confirmed', (s) => s.p, ''],
+      ['Not found', (s) => s.u, ''],
+      ['Claims checked', (s) => s.claims, ''],
+      ['Claims supported', (s) => s.ok, ''],
+      ['Claims partly supported', (s) => s.part, ''],
+      ['Claims not supported', (s) => s.no, ''],
+      ['Claim accuracy (fully supported)', (s) => s.acc, '%'],
+    ];
+    const fmt = (v: number | null, unit: string) => (v === null ? '\u2014' : `${v}${unit}`);
+    const delta = (x: number | null, y: number | null, unit: string) => {
+      if (x === null || y === null) return '\u2014';
+      const d = y - x;
+      if (d === 0) return '0' + (unit === '%' ? ' pts' : '');
+      const sign = d > 0 ? '+' : '\u2212';
+      return `${sign}${Math.abs(d)}${unit === '%' ? ' pts' : ''}`;
+    };
+    box.innerHTML =
+      `<table class="cyber-cmp"><thead><tr><th scope="col">Metric</th><th scope="col">Nov 2026</th><th scope="col">Dec 2026</th><th scope="col">Change (Dec vs Nov)</th></tr></thead><tbody>` +
+      rows
+        .map(
+          ([label, get, unit]) =>
+            `<tr><td>${label}</td><td>${fmt(get(a), unit)}</td><td>${fmt(get(b), unit)}</td><td>${delta(get(a), get(b), unit)}</td></tr>`
+        )
+        .join('') +
+      `</tbody></table>`;
+  }
+
+  function applyFilters() {
+    document
+      .querySelectorAll<HTMLButtonElement>('button[data-country]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.country === country)));
+    document
+      .querySelectorAll<HTMLButtonElement>('button[data-month]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.month === month)));
+    const shown = visible();
+    cards.forEach((c) => (c.el.hidden = !shown.includes(c)));
+    renderSummary(shown);
+    renderBars();
+    renderCompare();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('button.cyber-f').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.dataset.country !== undefined) country = b.dataset.country;
+      if (b.dataset.month !== undefined) month = b.dataset.month;
+      applyFilters();
+    })
+  );
+  applyFilters();
+</script>
