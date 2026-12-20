@@ -671,7 +671,41 @@ const VERDICT_LABEL: Record<Verdict, string> = { ok: 'Supported', part: 'Partly'
   </main>
 </Layout>
 
+<script>
+  /* Force the site's dark class while this page is shown, and restore the
+     visitor's own setting when they navigate away. */
+  const root = document.documentElement;
+  let forced = false;
+  function forceDark() {
+    if (!document.querySelector('.cyber')) return;
+    if (!root.classList.contains('dark')) {
+      root.classList.add('dark');
+      forced = true;
+    }
+  }
+  forceDark();
+  document.addEventListener('astro:page-load', forceDark);
+  document.addEventListener('astro:before-swap', () => {
+    if (forced) root.classList.remove('dark');
+    forced = false;
+  });
+</script>
+
 <style is:global>
+  /* Page-wide dark look for this page only. The site's own dark palette is
+     overridden while this page is shown, so the header, footer and body all
+     read as one Agastya console. Keyed on .cyber, so no other page changes. */
+  html:has(.cyber) {
+    --aw-color-bg-page: #0e1116;
+    --aw-color-bg-page-dark: #0e1116;
+    --aw-color-text-heading: #e6ebf2;
+    --aw-color-text-default: #e6ebf2;
+    --aw-color-text-muted: #97a3b4;
+    --aw-color-primary: #e8b84b;
+    --aw-color-secondary: #e8b84b;
+    --aw-color-accent: #e8b84b;
+    --aw-color-gold: #e8b84b;
+  }
   /* Agastya console look: one dark instrument readout, mono body, sans for
      headings and figures, bronze as the single accent. Scoped to .cyber so the
      surrounding site is untouched. */
