@@ -3,7 +3,7 @@ title: AGASTYA
 excerpt: >
   A reference implementation of a real-time cyber-attack detection and response
   pipeline — event scoring, MITRE ATT&CK mapping, alert management, and automated
-  incident response. It runs and is tested (108 tests); an architecture demonstrator,
+  incident response. It runs and is tested (131 tests); an architecture demonstrator,
   not a hardened production SOC.
 author: siva-m
 type: product
@@ -51,7 +51,7 @@ to end.
 It is not a product sold to a customer. It is a design study: an answer to
 "what does a defensible, explainable detection pipeline actually look like,
 end to end, when every stage is real code and every claim is backed by a
-test?" The pipeline runs. It has a 108-test suite, all passing. It is an
+test?" The pipeline runs. It has a 131-test suite, all passing. It is an
 architecture demonstrator, not a hardened SOC.
 
 ## Why the name
@@ -126,28 +126,29 @@ core pipeline.
 
 ## What it is (and isn't)
 
-AGASTYA runs, and it is tested: 108 tests, all passing, against a FastAPI
+AGASTYA runs, and it is tested: 131 tests, all passing, against a FastAPI
 service with Swagger docs describing the API surface. What you can stand up
 and exercise today is real code doing real scoring, mapping, and correlation
 logic — not a mockup of a dashboard.
 
 You can check that yourself: the links above open a live instance, where the console shows the intake funnel and each alert's score broken into the five factors that produced it. Its
-data is seeded at startup by replaying canned attack scenarios through the
-same pipeline the ingest endpoint uses, so the alerts, MITRE mappings,
-incidents and campaigns you see are genuine output of the scoring code rather
-than fixtures written to look convincing. Twenty-one events produce four
-alerts — the rest are absorbed by deduplication and rate limiting, which is
-the funnel working, not the detector missing.
+data is seeded at startup from the last 24 hours of the instance's own
+web-server log: real requests to the console that look like probes (secret-file
+and CMS paths, path traversal, scanner tools), replayed through the same
+pipeline the ingest endpoint uses. The alerts, MITRE mappings, incidents and
+campaigns you see are genuine output of the scoring code. Visitor IPs are
+hashed and never shown. On a quiet day the console can show nothing, which is
+the honest result.
 
 The instance is deliberately read-only. Its five mutating endpoints are
 refused by the reverse proxy before a request reaches Python, and the
 application drops them from its own route table as a second layer. Publishing
 a writable security tool would have been an invitation.
 
-What it is not: it is not battle-tested against real adversaries, and it
-does not ingest live traffic. It operates on mock data — event streams
-constructed to exercise the pipeline's logic, not production telemetry from
-an actual network under attack. It has not been through a red team, has not
+What it is not: it is not battle-tested against real adversaries. Its only input
+on the live instance is probe-like web requests to its own site, not telemetry
+from a monitored network. That instance has no GeoIP source and no IP-reputation
+feed configured, so those stages see no data there. It has not been through a red team, has not
 been tuned against real attacker behavior, and has not carried the
 operational load of a real SOC. It is a personal, AI-assisted design study —
 built to work through what a defensible detection-and-response architecture
