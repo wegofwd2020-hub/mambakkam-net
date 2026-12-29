@@ -201,7 +201,7 @@ const attacks = [
                   <h3 class="text-sm font-bold" style={`font-family:${MONO};color:${c.sky ? GOLD_SOFT : CREAM}`}>
                     {c.name}
                   </h3>
-                  <span class="th-kicker shrink-0" style={`font-family:${MONO};color:${c.sky ? GOLD : CREAM}66`}>
+                  <span class="th-kicker shrink-0" style={`font-family:${MONO};color:${c.sky ? GOLD : CREAM + 'b3'}`}>
                     {c.sky ? 'from the sky' : 'independent'}
                   </span>
                 </div>
@@ -239,7 +239,7 @@ const attacks = [
                   <h3 class="text-lg font-bold" style={`font-family:${MONO};color:${CREAM}`}>
                     {a.name}
                   </h3>
-                  <p class="mt-2 text-xs font-light leading-snug" style={`color:${CREAM}80`}>
+                  <p class="mt-2 text-xs font-light leading-snug" style={`color:${CREAM}b3`}>
                     {a.body}
                   </p>
                 </div>
@@ -257,9 +257,9 @@ const attacks = [
         </div>
         <p class="mt-6 text-sm font-light" style={`color:${CREAM}99`}>
           A healthy site is the fourth. See all four in the
-          <a href="/demos/atri-sangam" style={`color:${GOLD}`}>dashboard demo</a>, where GPS is plotted against the
-          consensus band the independent references span — a hairline when everything agrees, fanning open when it
-          stops.
+          <a href="/demos/atri-sangam" class="underline underline-offset-2" style={`color:${GOLD}`}>dashboard demo</a>,
+          where GPS is plotted against the consensus band the independent references span — a hairline when everything
+          agrees, fanning open when it stops.
         </p>
       </section>
 

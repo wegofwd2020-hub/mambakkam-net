@@ -130,7 +130,7 @@ const agreed = data.lastAgreedS === null ? 'NO AGREEMENT IN THIS REPLAY' : `LAST
         <span class="text-4xl font-bold" style={`font-family:${MONO};color:${statusColour(data.status)}`}>
           {data.status.toUpperCase()}
         </span>
-        <span class="th-readout" style={`font-family:${MONO};color:${CREAM}66`}>{agreed}</span>
+        <span class="th-readout" style={`font-family:${MONO};color:${CREAM}b3`}>{agreed}</span>
       </div>
 
       <!-- 5. Channel status row -->
@@ -165,6 +165,7 @@ const agreed = data.lastAgreedS === null ? 'NO AGREEMENT IN THIS REPLAY' : `LAST
           digits={3}
           height="h-64"
           label="GPS TIME OFFSET"
+          title="GPS time offset against the consensus band"
         />
       </section>
 
@@ -194,6 +195,7 @@ const agreed = data.lastAgreedS === null ? 'NO AGREEMENT IN THIS REPLAY' : `LAST
                   digits={UNITS[c.name]?.digits ?? 2}
                   height="h-40"
                   label={c.thresholds ? 'APPLIED THRESHOLDS' : undefined}
+                  title={c.name}
                 />
                 <dl class="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 text-sm">
                   <dt class="th-kicker pt-1" style={`font-family:${MONO};color:${GOLD}`}>
@@ -292,19 +294,10 @@ const agreed = data.lastAgreedS === null ? 'NO AGREEMENT IN THIS REPLAY' : `LAST
     const line = cursor.querySelector('line')!;
     const dot = cursor.querySelector('circle')!;
 
-    root.addEventListener('pointermove', (event) => {
-      const box = root.getBoundingClientRect();
-      // The viewBox is stretched by preserveAspectRatio="none", so pointer
-      // position maps by ratio rather than through the SVG's own coordinates.
-      const ratio = (event.clientX - box.left) / box.width;
-      const wanted = windowS - ratio * windowS;
-
-      let nearest = samples[0];
-      for (const sample of samples) {
-        if (Math.abs(sample[0] - wanted) < Math.abs(nearest[0] - wanted)) nearest = sample;
-      }
-      const [t, v] = nearest;
-
+    // Samples are chronological, so index 0 is the oldest and the last index is
+    // the latest reading. Pointer and keyboard both move through this index.
+    const show = (i: number) => {
+      const [t, v] = samples[i];
       line.setAttribute('x1', String(toX(t)));
       line.setAttribute('x2', String(toX(t)));
       dot.setAttribute('cx', String(toX(t)));
@@ -313,11 +306,53 @@ const agreed = data.lastAgreedS === null ? 'NO AGREEMENT IN THIS REPLAY' : `LAST
 
       tip.textContent = `${v.toFixed(digits)}${unit ? ' ' + unit : ''} · T−${Math.round(t)}s`;
       tip.classList.remove('hidden');
-    });
-
-    root.addEventListener('pointerleave', () => {
+    };
+    const hide = () => {
       cursor.style.display = 'none';
       tip.classList.add('hidden');
+    };
+    let index = samples.length - 1;
+
+    root.addEventListener('pointermove', (event) => {
+      const box = root.getBoundingClientRect();
+      // The viewBox is stretched by preserveAspectRatio="none", so pointer
+      // position maps by ratio rather than through the SVG's own coordinates.
+      const ratio = (event.clientX - box.left) / box.width;
+      const wanted = windowS - ratio * windowS;
+
+      let nearest = 0;
+      samples.forEach((sample: [number, number], i: number) => {
+        if (Math.abs(sample[0] - wanted) < Math.abs(samples[nearest][0] - wanted)) nearest = i;
+      });
+      index = nearest;
+      show(index);
+    });
+
+    root.addEventListener('pointerleave', hide);
+
+    // Keyboard: the plate is focusable. Left and right step back and forward
+    // in time, Home and End jump to the ends, Escape clears the readout.
+    root.addEventListener('focus', () => show(index));
+    root.addEventListener('blur', hide);
+    root.addEventListener('keydown', (event) => {
+      const last = samples.length - 1;
+      const moves: Record<string, number> = {
+        ArrowLeft: index - 1,
+        ArrowRight: index + 1,
+        ArrowDown: index - 1,
+        ArrowUp: index + 1,
+        Home: 0,
+        End: last,
+      };
+      if (event.key === 'Escape') {
+        hide();
+        root.blur();
+        return;
+      }
+      if (!(event.key in moves)) return;
+      event.preventDefault();
+      index = Math.min(last, Math.max(0, moves[event.key]));
+      show(index);
     });
   });
 </script>
