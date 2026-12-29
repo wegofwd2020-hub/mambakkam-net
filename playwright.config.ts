@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /* End-to-end checks run against the static build in dist/, served by
-   `astro preview`. Build first (`npm run build`); this config does not build,
-   so local runs stay fast and CI controls the build step explicitly. */
+   tests/e2e/serve-dist.mjs, which maps URLs the way production does. Build first
+   (`npm run build`); this config does not build, so local runs stay fast and CI
+   controls the build step explicitly. */
 const PORT = Number(process.env.E2E_PORT ?? 4321);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
@@ -18,7 +19,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `npx astro preview --host 127.0.0.1 --port ${PORT}`,
+    command: 'node tests/e2e/serve-dist.mjs',
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

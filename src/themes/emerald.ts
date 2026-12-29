@@ -32,6 +32,6 @@ export const emerald: Theme = {
   // separable from the accent at chip size. OK deliberately has no colour of
   // its own — on a page where six channels are usually fine, a green OK is the
   // loudest thing on screen and ALARM has to shout over it.
-  alarm: '#e06c5a',
+  alarm: '#f08a78',
   stale: '#d9a441',
 };
