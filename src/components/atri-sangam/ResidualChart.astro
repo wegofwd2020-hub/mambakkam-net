@@ -31,6 +31,8 @@ interface Props {
   height?: string;
   /** Caption, bottom-right, in the machine voice. */
   label?: string;
+  /** Accessible name for the chart, e.g. the channel it plots. */
+  title: string;
 }
 
 const {
@@ -43,7 +45,18 @@ const {
   digits = 2,
   height = 'h-40',
   label,
+  title,
 } = Astro.props;
+
+/* A plain-language summary a screen reader can announce without the trace:
+   how many samples, what range they cover, and any threshold band. The data
+   table on each page carries the full detail. */
+const fmt = (v: number) => `${v.toFixed(digits)}${unit ? ' ' + unit : ''}`;
+const summary = samples.length
+  ? `${samples.length} samples, from ${fmt(Math.min(...samples.map(([, v]) => v)))} to ${fmt(
+      Math.max(...samples.map(([, v]) => v))
+    )}${thresholds ? `, applied thresholds ${fmt(thresholds.lower)} and ${fmt(thresholds.upper)}` : ''}`
+  : 'no samples in this replay';
 
 // Authoring box. preserveAspectRatio="none" stretches it to the plate, per the
 // source design's rule 6, so these numbers never need to match the rendered
@@ -103,11 +116,21 @@ const hover = JSON.stringify({ samples, yMin, yMax, windowS, unit, digits, vw: V
 ---
 
 <div
-  class={`ags-chart relative w-full overflow-hidden border ${height}`}
+  class={`ags-chart relative w-full overflow-hidden border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${height}`}
   style={`background:${BG}80;border-color:${PANEL_HI}`}
   data-chart
+  role="group"
+  aria-roledescription="chart"
+  aria-label={`${title}: ${summary}`}
+  tabindex="0"
 >
-  <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" class="h-full w-full">
+  <svg
+    viewBox={`0 0 ${VW} ${VH}`}
+    preserveAspectRatio="none"
+    class="h-full w-full"
+    aria-hidden="true"
+    focusable="false"
+  >
     {bandPath && <polygon points={bandPath} fill={GOLD} opacity="0.08" />}
     {
       thresholds && (
@@ -149,6 +172,7 @@ const hover = JSON.stringify({ samples, yMin, yMax, windowS, unit, digits, vw: V
 
   <span
     class="ags-tip pointer-events-none absolute left-2 top-1 hidden"
+    aria-live="polite"
     style={`font-family:${themes.emerald.mono};font-size:9px;color:${CREAM}`}></span>
 
   {

@@ -40,3 +40,7 @@ DRIFT_REPORT.md
 # internal build/design docs — never publish to the public site repo
 docs/superpowers/
 .superpowers/
+
+# Playwright run output
+playwright-report/
+test-results/
