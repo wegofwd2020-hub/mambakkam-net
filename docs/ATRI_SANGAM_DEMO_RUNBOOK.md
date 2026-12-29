@@ -8,6 +8,20 @@ Every number on the replay pages comes from JSON files in
 `src/data/atri-sangam/`. Nothing is typed in by hand. The index says "simulated
 data only", and that label must stay true.
 
+## Production status of the product page
+
+`/atri-sangam` is the production page for Atri Sangam. It is live, in the main
+navigation, listed on the Work index with status `live`, and included in the
+sitemap. It passes the browser checks below against the deployed site.
+
+The product's maturity is still **Alpha**. The page, the Work entry, and the
+product's own repository all say so, and the default thresholds have not been
+validated against real jamming or spoofing hardware. "Production" here describes
+the web page, not the instrument. Do not change the status or the Alpha wording
+on the page without changing the product's maturity in its repository first.
+
+The replays at `/demos/atri-sangam` stay labelled as simulated data.
+
 ## Where things live
 
 | What                                | Path                                                                |
